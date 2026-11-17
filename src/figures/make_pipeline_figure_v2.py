@@ -24,12 +24,12 @@ def main():
         ax.text(x0, y + 0.425, title, fontsize=8.5, fontweight="bold",
                 color=INK, ha="left", va="center")
         for i, (heading, boxes) in enumerate(stages):
-            panel(ax, xs[i], y, w, 0.35, heading, fs=7.6)
+            panel(ax, xs[i], y, w, 0.35, heading, fs=9)
             bh = 0.09
             start = y + 0.235
             for j, (lines, face) in enumerate(boxes):
                 box(ax, xs[i] + 0.012, start - j * 0.115, w - 0.024, bh,
-                    lines, face, fs=6.7)
+                    lines, face, fs=8)
             if i < 2:
                 arrow(ax, (xs[i] + w, y + 0.175),
                       (xs[i + 1], y + 0.175), lw=1.0)
@@ -69,7 +69,7 @@ def main():
 
     box(ax, 0.035, 0.018, 0.93, 0.045,
         ["No participant appears in both cohorts; acoustic evidence is not fused with clinical agents."],
-        "white", fs=7.0, fg=SUB, edge=PANEL, dashed=True)
+        "white", fs=8, fg=SUB, edge=PANEL, dashed=True)
     save(fig, OUT, "figure1_pipeline_v2")
 
 

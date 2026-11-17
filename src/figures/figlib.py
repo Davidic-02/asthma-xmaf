@@ -60,8 +60,8 @@ def arrow(ax, p0, p1, *, color=INK, dashed=False, rad=0.0, lw=1.6):
 
 def save(fig, out, name):
     out.mkdir(parents=True, exist_ok=True)
-    for ext, kw in (("png", {"dpi": 300}), ("pdf", {})):
+    for ext, kw in (("png", {"dpi": 400}), ("pdf", {}), ("svg", {})):
         fig.savefig(out / f"{name}.{ext}", format=ext, bbox_inches="tight",
                     facecolor="white", **kw)
     plt.close(fig)
-    print(f"wrote {out / name}.png / .pdf")
+    print(f"wrote {out / name}.png / .pdf / .svg")

@@ -64,10 +64,10 @@ def tidy(ax, *, hide=("top", "right")):
 
 def save(fig, name):
     OUT.mkdir(parents=True, exist_ok=True)
-    for ext, kw in (("pdf", {}), ("png", {"dpi": 400})):
+    for ext, kw in (("pdf", {}), ("svg", {}), ("png", {"dpi": 400})):
         p = OUT / f"{name}.{ext}"
         fig.savefig(p, format=ext, bbox_inches="tight", facecolor="white", **kw)
-    print(f"wrote {OUT / name}.pdf / .png")
+    print(f"wrote {OUT / name}.pdf / .svg / .png")
     plt.close(fig)
 
 
@@ -82,8 +82,8 @@ def figure3():
         ("p_fusion", "Fusion (Decision Agent)", RED, 1.9, "-"),
     ]
 
-    fig = plt.figure(figsize=(6.5, 4.7))
-    axes = [fig.add_subplot(2, 2, i) for i in (1, 2, 3)]
+    fig = plt.figure(figsize=(6.5, 6.0))
+    axes = [fig.add_subplot(3, 1, i) for i in (1, 2, 3)]
 
     ax = axes[0]
     for col, lab, c, lw, ls in series:
@@ -95,7 +95,7 @@ def figure3():
     ax.set_xlabel("False positive rate")
     ax.set_ylabel("True positive rate")
     ax.set_title("(a) ROC, out-of-fold")
-    ax.legend(loc="lower right", fontsize=7.4)
+    ax.legend(loc="lower right", fontsize=8)
     tidy(ax)
 
     ax = axes[1]
@@ -106,11 +106,11 @@ def figure3():
         ax.plot(rc, pr, color=c, linewidth=lw, linestyle=ls,
                 label=f"{lab} ({average_precision_score(y, p):.3f})")
     ax.axhline(prev, color="#C9D3DC", linewidth=0.8, linestyle=(0, (3, 2)))
-    ax.text(0.02, prev + 0.02, f"prevalence {prev:.3f}", fontsize=7, color=SUB)
+    ax.text(0.02, prev + 0.02, f"prevalence {prev:.3f}", fontsize=8, color=SUB)
     ax.set_xlabel("Recall")
     ax.set_ylabel("Precision")
     ax.set_title("(b) Precision–recall")
-    ax.legend(loc="upper right", fontsize=7.4)
+    ax.legend(loc="upper right", fontsize=8)
     tidy(ax)
 
     # Reliability: equal-count bins, so each point rests on similar support.
@@ -130,7 +130,7 @@ def figure3():
     ax.set_xlabel("Predicted probability")
     ax.set_ylabel("Observed frequency")
     ax.set_title("(c) Calibration")
-    ax.legend(loc="upper left", fontsize=7.4)
+    ax.legend(loc="upper left", fontsize=8)
     tidy(ax)
 
     fig.tight_layout(pad=1.2, w_pad=1.0, h_pad=1.2)
@@ -168,7 +168,7 @@ def figure4():
     def pretty(s):
         return s.map(lambda k: ETHNICITY.get(k, RENAME.get(k, k.replace("_", " "))))
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.2))
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 4.2))
 
     ax = axes[0]
     ax.barh(range(len(shap)), shap.mean_abs_shap, color=BLUE, height=0.7)
@@ -190,7 +190,7 @@ def figure4():
     ax.set_xlabel("Odds ratio (>1 increases asthma odds)")
     ax.set_title("(b) Adjusted odds ratios")
     for i, v in enumerate(o.odds_ratio):
-        ax.text(v + 0.03, i, f"{v:.2f}", va="center", fontsize=7, color=SUB)
+        ax.text(v + 0.03, i, f"{v:.2f}", va="center", fontsize=8, color=SUB)
     ax.set_xlim(0, max(2.9, o.odds_ratio.max() * 1.18))
     tidy(ax)
 
@@ -214,7 +214,7 @@ def figure5():
     means = [emb[k]["roc_auc_mean"] for k in keys]
     stds = [emb[k]["roc_auc_std"] for k in keys]
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.2))
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 4.2))
 
     ax = axes[0]
     best = int(np.argmax(means))
@@ -222,14 +222,14 @@ def figure5():
     ax.bar(range(len(keys)), means, yerr=stds, capsize=3.5, color=cols,
            width=0.62, error_kw=dict(ecolor=SUB, elinewidth=0.9))
     ax.axhline(0.5, color="#C9D3DC", linewidth=0.9, linestyle=(0, (3, 2)))
-    ax.text(len(keys) - 0.55, 0.508, "chance", fontsize=7, color=SUB, ha="right")
+    ax.text(len(keys) - 0.55, 0.508, "chance", fontsize=8, color=SUB, ha="right")
     ax.set_xticks(range(len(keys)))
     ax.set_xticklabels([labels[k] for k in keys], rotation=22, ha="right", fontsize=8)
     ax.set_ylabel("Patient-level ROC-AUC")
     ax.set_ylim(0.45, 0.85)
     ax.set_title("(a) Acoustic representation (mean ± SD over folds)")
     for i, (m, s) in enumerate(zip(means, stds)):
-        ax.text(i, m + s + 0.012, f"{m:.3f}", ha="center", fontsize=7.4, color=SUB)
+        ax.text(i, m + s + 0.012, f"{m:.3f}", ha="center", fontsize=8, color=SUB)
     tidy(ax)
 
     ax = axes[1]
@@ -241,12 +241,12 @@ def figure5():
     ax.bar(range(4), vals, color=cols, width=0.6)
     ax.axhline(0.5, color="#C9D3DC", linewidth=0.9, linestyle=(0, (3, 2)))
     ax.set_xticks(range(4))
-    ax.set_xticklabels(names, fontsize=7.8)
+    ax.set_xticklabels(names, fontsize=8)
     ax.set_ylabel("ROC-AUC")
     ax.set_ylim(0.45, 0.9)
     ax.set_title("(b) Two-stage decomposition (negative result)")
     for i, v in enumerate(vals):
-        ax.text(i, v + 0.012, f"{v:.3f}", ha="center", fontsize=7.4, color=SUB)
+        ax.text(i, v + 0.012, f"{v:.3f}", ha="center", fontsize=8, color=SUB)
     tidy(ax)
 
     fig.tight_layout()
@@ -259,7 +259,12 @@ def figure6():
     s = json.loads((RES / "decision_agent_summary.json").read_text())
     fus = pd.read_csv(RES / "fusion_oof_predictions.csv")
 
-    fig, axes = plt.subplots(1, 3, figsize=(6.5, 3.2))
+    fig = plt.figure(figsize=(6.5, 5.2))
+    axes = [
+        fig.add_subplot(2, 2, 1),
+        fig.add_subplot(2, 2, 2),
+        fig.add_subplot(2, 1, 2),
+    ]
 
     # (a) risk-coverage under the Decision Agent's own referral rule: the cases
     # whose fused probability lies nearest the per-fold 90%-sensitivity threshold
@@ -291,11 +296,11 @@ def figure6():
     ax.axvline(s["coverage"], color=SUB, linewidth=0.9, linestyle=(0, (3, 2)))
     ax.text(s["coverage"] + 0.012, ax.get_ylim()[1] - 0.0006,
             f"operating point\ncoverage {s['coverage']:.2f}",
-            fontsize=7, color=SUB, ha="left", va="top")
+            fontsize=8, color=SUB, ha="left", va="top")
     ax.set_xlabel("Coverage (fraction retained)")
     ax.set_ylabel("ROC-AUC on retained children")
     ax.set_title("(a) Risk\u2013coverage")
-    ax.legend(fontsize=6.8, loc="lower left")
+    ax.legend(fontsize=8, loc="lower left")
     tidy(ax)
 
     # (b) graceful degradation by modality availability
@@ -309,15 +314,15 @@ def figure6():
     ax.bar(xs - wf / 2, symv, width=wf, color=GREY, label="Symptom only")
     ax.bar(xs + wf / 2, fusv, width=wf, color=RED, label="Fusion")
     for x, v in zip(xs - wf / 2, symv):
-        ax.text(x, v + 0.006, f"{v:.3f}", ha="center", fontsize=7.4, color=SUB)
+        ax.text(x, v + 0.006, f"{v:.3f}", ha="center", fontsize=8, color=SUB)
     for x, v in zip(xs + wf / 2, fusv):
-        ax.text(x, v + 0.006, f"{v:.3f}", ha="center", fontsize=7.4, color=SUB)
+        ax.text(x, v + 0.006, f"{v:.3f}", ha="center", fontsize=8, color=SUB)
     ax.set_xticks(xs)
     ax.set_xticklabels([f"{n}\n(n={len(g):,})" for n, g in groups], fontsize=8)
     ax.set_ylabel("ROC-AUC")
     ax.set_ylim(0.75, 0.92)
     ax.set_title("(b) Graceful degradation")
-    ax.legend(fontsize=7.4, loc="upper right")
+    ax.legend(fontsize=8, loc="upper right")
     tidy(ax)
 
     # (c) explanation faithfulness against a random-feature control
@@ -329,14 +334,14 @@ def figure6():
     ax.bar(xs - wf / 2, cited, width=wf, color=RED, label="Cited features")
     ax.bar(xs + wf / 2, rand, width=wf, color=GREY, label="Random control")
     for x, v in zip(xs - wf / 2, cited):
-        ax.text(x, v + 0.002, f"{v:.3f}", ha="center", fontsize=7.4, color=SUB)
+        ax.text(x, v + 0.002, f"{v:.3f}", ha="center", fontsize=8, color=SUB)
     for x, v in zip(xs + wf / 2, rand):
-        ax.text(x, v + 0.002, f"{v:.3f}", ha="center", fontsize=7.4, color=SUB)
+        ax.text(x, v + 0.002, f"{v:.3f}", ha="center", fontsize=8, color=SUB)
     ax.set_xticks(xs)
     ax.set_xticklabels(metrics, fontsize=8)
     ax.set_ylabel("Prediction change")
     ax.set_title("(c) Explanation faithfulness")
-    ax.legend(fontsize=7.4)
+    ax.legend(fontsize=8)
     tidy(ax)
 
     fig.tight_layout()
@@ -360,7 +365,7 @@ def figure7():
     fpr, tpr, thr = roc_curve(y, p)
     t90 = thr[int(np.argmin(np.abs(tpr - 0.90)))]
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.2))
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 4.2))
     for ax, (cut, title) in zip(axes, [
             (0.5, "(a) Default threshold (0.50)"),
             (t90, f"(b) Screening threshold ({t90:.2f})")]):
